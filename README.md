@@ -63,7 +63,10 @@ Keep CV, website and posts in step.
 
 | Skill | What it does | Needs |
 |---|---|---|
+| [`academic-update`](academic-profile/academic-update) | One command to bring the user's CV, resume, and website up to date together: runs cv-update (refs.bib, other… | cv-update, site-sync |
+| [`cv-update`](academic-profile/cv-update) | Update the user's LaTeX CV and resume: add or update publications in refs.bib (from a description, DOI, PDF,… | research-sources |
 | [`linkedin-post`](academic-profile/linkedin-post) | Draft a LinkedIn post announcing something the user just added to their website: a talk, a new paper, a news… | site-sync, plugin:stop-slop |
+| [`site-sync`](academic-profile/site-sync) | Sync and update the user's personal academic website (a static site in its own git repo, served by GitHub Pag… | - |
 
 ### Apps
 
