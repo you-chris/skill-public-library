@@ -17,7 +17,7 @@ ROOT = Path(__file__).parent  # code and config (profile.json, queries.json, sou
 
 DEFAULT_CONFIG = {
     "deskName": "My desk",            # wordmark and page title
-    "dataDir": "~/chris-desk-data",   # work/, out/ and .cache/ (outside git); CHRIS_DESK_DATA overrides
+    "dataDir": "~/daily-desk-data",   # work/, out/ and .cache/ (outside git); DAILY_DESK_DATA overrides
     "outputDir": None,                # where finished pages go; default <dataDir>/pages
     "vaultPath": None,                # optional Obsidian vault; the folders below are relative to it
     "contextsFolder": None,           # optional: project notes the scorer reads instead of the profile text
@@ -26,7 +26,7 @@ DEFAULT_CONFIG = {
     "todoFolder": None,               # optional: newest "*To-Do.md" there also counts toward project activity
     "oldBriefDir": None,              # optional: older pages and .news_state.json kept for dedupe and "Go to day"
     "oldIndexFile": None,             # optional: an older paper index file (vault-relative or absolute)
-    "modelCacheDir": "~/.cache/chris-desk/models",
+    "modelCacheDir": "~/.cache/daily-desk/models",
     "researchSourcesScript": None,    # default: the research-sources skill next to this one
 }
 
@@ -69,8 +69,8 @@ def load_json_config(name):
     return json.loads((personal if personal.exists() else ROOT / f"{name}.json").read_text(encoding="utf-8"))
 
 
-# Generated files (out/, work/, .cache/) stay outside git; CHRIS_DESK_DATA overrides the config.
-DATA = Path(os.path.expanduser(os.environ.get("CHRIS_DESK_DATA") or CONFIG["dataDir"]))
+# Generated files (out/, work/, .cache/) stay outside git; DAILY_DESK_DATA overrides the config.
+DATA = Path(os.path.expanduser(os.environ.get("DAILY_DESK_DATA") or CONFIG["dataDir"]))
 RESEARCH_SOURCES = str(config_path("researchSourcesScript") or ROOT.parent.parent / "research-sources" / "bin" / "search.py")
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")

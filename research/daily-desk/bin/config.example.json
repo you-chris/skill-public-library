@@ -1,7 +1,7 @@
 {
   "_note": "Template. Copy to personal-config.json (same folder) and edit. Everything except deskName, dataDir and outputDir is optional; leave a key null to turn that feature off. Folders under the vault are relative to vaultPath. SETUP.md explains each key.",
   "deskName": "My desk",
-  "dataDir": "~/chris-desk-data",
+  "dataDir": "~/daily-desk-data",
   "outputDir": null,
   "vaultPath": null,
   "contextsFolder": null,
@@ -10,6 +10,6 @@
   "todoFolder": null,
   "oldBriefDir": null,
   "oldIndexFile": null,
-  "modelCacheDir": "~/.cache/chris-desk/models",
+  "modelCacheDir": "~/.cache/daily-desk/models",
   "researchSourcesScript": null
 }

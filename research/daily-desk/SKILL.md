@@ -1,14 +1,14 @@
 ---
-name: chris-desk
-description: "A daily research desk: a compact browsable page of 2-3 recent papers, ~3 tech news items and ~2 academy items, each with a takeaway, paragraph summary, at-a-glance strip, optional result chart and expandable details. Python fetches, scores against your projects, de-duplicates against what you have already seen, reads full text and renders; Claude does one short pick-and-write step. Trigger: /chris-desk, \"daily brief\", \"news brief\", \"run the desk\"."
+name: daily-desk
+description: "A daily research desk: a compact browsable page of 2-3 recent papers, ~3 tech news items and ~2 academy items, each with a takeaway, paragraph summary, at-a-glance strip, optional result chart and expandable details. Python fetches, scores against your projects, de-duplicates against what you have already seen, reads full text and renders; Claude does one short pick-and-write step. Trigger: /daily-desk, \"daily brief\", \"news brief\", \"run the desk\"."
 allowed-tools: Bash, Read, Write, Grep, Glob, WebSearch
 created: 2026-10-23
 model: sonnet
 ---
 
-# chris-desk
+# daily-desk
 
-Code, config and `WRITING.md` live in this skill's folder (`<skill folder>`, for example `~/.claude/skills/chris-desk`; use its full literal path in commands). Code and config are in its `bin/`. Settings are in `bin/personal-config.json` (template: `bin/config.example.json`); `SETUP.md` explains them. In the steps below, `DATA` is the config's `dataDir` and `PAGES` is its `outputDir` (default `DATA/pages`). Generated files (`work/`, `out/`, `.cache/`) live in `DATA`, outside git. Papers are fetched through the shared `research-sources` skill. If `personal.md` exists in this skill's folder, read it first.
+Code, config and `WRITING.md` live in this skill's folder (`<skill folder>`, for example `~/.claude/skills/daily-desk`; use its full literal path in commands). Code and config are in its `bin/`. Settings are in `bin/personal-config.json` (template: `bin/config.example.json`); `SETUP.md` explains them. In the steps below, `DATA` is the config's `dataDir` and `PAGES` is its `outputDir` (default `DATA/pages`). Generated files (`work/`, `out/`, `.cache/`) live in `DATA`, outside git. Papers are fetched through the shared `research-sources` skill. If `personal.md` exists in this skill's folder, read it first.
 
 Unattended runs: proceed through every step without asking, including the commit and push when step 7 applies.
 

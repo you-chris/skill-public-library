@@ -1,4 +1,4 @@
-# chris-desk predates the repo lint setup: keep the root rules, but don't fail on
+# daily-desk predates the repo lint setup: keep the root rules, but don't fail on
 # style-only patterns in the existing code (semicolon one-liners, lambdas, zip strictness).
 extend = "../ruff.toml"
 

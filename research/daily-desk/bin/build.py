@@ -47,7 +47,7 @@ def main():
 
 
 def keep_papers(content):
-    """Save the day's picked papers into Zotero ('Research-Source Skill', tagged found-by:chris-desk) via research-sources.
+    """Save the day's picked papers into Zotero ('Research-Source Skill', tagged found-by:daily-desk) via research-sources.
     Best effort: queued if Zotero is closed, and never fails the build."""
     dois = []
     for it in content.get("items", []):
@@ -61,7 +61,7 @@ def keep_papers(content):
     if not dois:
         return
     try:
-        proc = subprocess.run([sys.executable, RESEARCH_SOURCES, "keep", *dois, "--by", "chris-desk", "--why", "cited"],  # noqa: S603
+        proc = subprocess.run([sys.executable, RESEARCH_SOURCES, "keep", *dois, "--by", "daily-desk", "--why", "cited"],  # noqa: S603
                               capture_output=True, text=True, encoding="utf-8", timeout=300, check=False)
         res = json.loads(proc.stdout)["results"]
         print("zotero:", ", ".join(f"{r['doi']} {r['status']}" for r in res))

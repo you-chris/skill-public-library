@@ -1,4 +1,4 @@
-# Setting up chris-desk
+# Setting up daily-desk
 
 The desk builds one browsable page a day: a few recent papers, tech news and academy (institutional) news, scored against *your* projects and skipping anything you have already seen. Python does the fetching, scoring and rendering for free; Claude does one short pick-and-write step.
 
@@ -8,7 +8,7 @@ The desk builds one browsable page a day: a few recent papers, tech news and aca
 |---|---|
 | Python 3.10+ and `pip install -r requirements.txt` | numpy and fastembed (a small local embedding model, downloaded once, about 90 MB) score items against your projects; Pillow and BeautifulSoup fetch images and publisher text |
 | The `research-sources` skill, installed next to this one | searches Europe PMC, OpenAlex and arXiv for papers, and saves the day's papers to Zotero (best effort) |
-| Claude Code | runs the pick-and-write step (`/chris-desk`) |
+| Claude Code | runs the pick-and-write step (`/daily-desk`) |
 | Internet access | feeds and paper APIs |
 
 No API keys are needed for the desk itself.
@@ -20,7 +20,7 @@ Copy `bin/config.example.json` to `bin/personal-config.json`. Only `deskName`, `
 | Key | What it does |
 |---|---|
 | `deskName` | wordmark and page title |
-| `dataDir` | where `work/`, `out/` and `.cache/` go. Keep it outside git. The `CHRIS_DESK_DATA` environment variable overrides it |
+| `dataDir` | where `work/`, `out/` and `.cache/` go. Keep it outside git. The `DAILY_DESK_DATA` environment variable overrides it |
 | `outputDir` | where finished pages go (default `<dataDir>/pages`). Open them from a real browser; `file://` works |
 | `vaultPath` | optional: an Obsidian vault. The folders below are relative to it |
 | `contextsFolder` | optional: one note per project. If a project in your profile names a `context` file there, its text is used for scoring instead of the profile's own text |
@@ -47,7 +47,7 @@ cd "<skill folder>/bin"
 python -X utf8 prepare.py --date 2026-01-31
 ```
 
-It takes 1 to 2 minutes and writes `<dataDir>/work/2026-01-31/brief_input.json` (the first run also downloads the embedding model). **Check:** the last line says `Wrote ...brief_input.json`. Then in Claude Code run `/chris-desk`: it reads `WRITING.md` and that file, writes `content.json`, and runs `build.py`, which validates, fetches images and renders the page into `outputDir`.
+It takes 1 to 2 minutes and writes `<dataDir>/work/2026-01-31/brief_input.json` (the first run also downloads the embedding model). **Check:** the last line says `Wrote ...brief_input.json`. Then in Claude Code run `/daily-desk`: it reads `WRITING.md` and that file, writes `content.json`, and runs `build.py`, which validates, fetches images and renders the page into `outputDir`.
 
 ## When something goes wrong
 
