@@ -1,0 +1,3 @@
+# Names kept out of Whisper's hotwords even though your people file lists them,
+# because Whisper keeps swapping them in for someone else. One per line.
+# Copy to personal-vocab_exclude.txt.

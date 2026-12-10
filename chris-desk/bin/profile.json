@@ -1,0 +1,94 @@
+{
+  "note": "What the scorer treats as relevant to you. Each project is matched two ways: embeddings against its text (or its context note, see personal-config.json), and whole-word keywords. Copy this file to personal-profile.json and edit it; the desk uses the personal file when it exists.",
+  "projects": {
+    "Example project": {
+      "context": null,
+      "text": "One or two sentences describing the project, in the words a paper about it would use.",
+      "keywords": [
+        "keyword one",
+        "keyword two"
+      ],
+      "activity_terms": [
+        "example project"
+      ]
+    }
+  },
+  "interests": [
+    "A topic you follow in general, one sentence, in the words an article about it would use",
+    "How large language models are built, served and made cheaper: architectures, inference, open-weight releases, benchmarks",
+    "Funding opportunities and calls in your field",
+    "Research culture, publishing, peer review and academic careers"
+  ],
+  "preferred_venues": [
+    "Nature",
+    "Science",
+    "JAMA",
+    "NEJM",
+    "Nature Human Behaviour",
+    "CHI"
+  ],
+  "activity": {
+    "note": "Projects with more session logs in the last 10 days get a paper-score bonus up to max_bonus. Counted by activity.py.",
+    "days": 10,
+    "max_bonus": 0.15
+  },
+  "outlets": {
+    "note": "Publisher quality prior for news. Matched as lowercase substring of the item's source. good +0.10, weak -0.20.",
+    "good": [
+      "stat news",
+      "wired",
+      "ars technica",
+      "mit technology review",
+      "the verge",
+      "techcrunch",
+      "the guardian",
+      "wall street journal",
+      "wsj",
+      "new york times",
+      "nyt",
+      "washington post",
+      "reuters",
+      "bloomberg",
+      "financial times",
+      "nature",
+      "science",
+      "simon willison",
+      "latent space",
+      "interconnects",
+      "import ai",
+      "ahead of ai",
+      "hugging face",
+      "kff",
+      "healthcare dive",
+      "medcity",
+      "health affairs",
+      "the atlantic",
+      "the economist",
+      "axios",
+      "npr",
+      "bbc",
+      "inside higher ed",
+      "chronicle"
+    ],
+    "weak": [
+      "hackernoon",
+      "36kr",
+      "yahoo",
+      "mcknight",
+      "medium",
+      "forbes",
+      "benzinga",
+      "globenewswire",
+      "prnewswire",
+      "businesswire",
+      "marketbeat",
+      "msn",
+      "newsbreak",
+      "techbullion",
+      "analytics insight",
+      "geeky gadgets",
+      "dailyhunt"
+    ]
+  },
+  "junk_title": "\\b(best|top \\d+|\\d+ (ways|tips|things)|i tested|how to get started|here'?s the best|review:|you need to know|beginner'?s guide|cheat sheet)\\b"
+}

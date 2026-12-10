@@ -1,0 +1,9 @@
+{
+  "id": "zotlit-ai-analysis",
+  "name": "ZotLit AI Analysis",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Runs a protected academic analysis only for genuinely new ZotLit literature-note citekeys.",
+  "author": "Personal workflow",
+  "isDesktopOnly": true
+}

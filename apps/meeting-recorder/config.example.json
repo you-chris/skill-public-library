@@ -1,0 +1,16 @@
+{
+  "userName": "",
+  "mentionNames": [],
+  "vaultRoot": "",
+  "rawTranscriptsDir": "",
+  "autoNote": false,
+  "autoNoteExtraDirs": [],
+  "contextsFolder": "",
+  "projectAliases": {},
+  "preloadSections": ["What this is", "Current state", "Open / blocking"],
+  "jargonHint": "",
+  "peopleFile": "",
+  "rosterFile": "",
+  "notesTag": "user_notes",
+  "companionPromptFile": "companion-prompt.default.md"
+}

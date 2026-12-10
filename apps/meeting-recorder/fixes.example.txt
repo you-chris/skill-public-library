@@ -1,0 +1,4 @@
+# Errors that keep coming back, fixed after transcription.
+# One per line: wrong => right. Whole words only, any case.
+# Copy to personal-fixes.txt. Example:
+# Smyth => Smith

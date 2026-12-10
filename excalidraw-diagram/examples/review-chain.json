@@ -1,0 +1,58 @@
+{
+  "replace": true,
+  "figures": [
+    {
+      "title": "Document review: who sees a draft and when",
+      "subtitle": "Blue = the author, green = reviewers who can approve, gray = storage. Only the author edits; reviewers comment and approve.",
+      "layout": [["chain"], ["withdraw", "archive"]],
+      "panels": [
+        {
+          "id": "chain",
+          "title": "How a draft travels",
+          "nodes": [
+            { "id": "store", "label": "Shared drive\nthe files", "row": 0, "col": 0, "color": "gray" },
+            { "id": "index", "label": "Search index\ntext of each draft", "row": 0, "col": 1, "color": "gray" },
+            { "id": "author", "label": "Author\nowns the draft", "row": 0, "col": 2, "color": "blue" },
+            { "id": "rev1", "label": "Reviewer 1\ncan comment + approve", "row": 0, "col": 3, "color": "green" },
+            { "id": "rev2", "label": "Reviewer 2\ncan comment + approve", "row": 1, "col": 0, "color": "green" },
+            { "id": "guest", "label": "Guest\nhas just the attachments", "row": 1, "col": 1, "color": "green" },
+            { "id": "copy", "label": "Reviewer 1's copy\nstill the author's text", "row": 1, "col": 2 },
+            { "id": "fork", "label": "Reviewer 1's own draft\n+ the shared attachments", "row": 1, "col": 3 }
+          ],
+          "edges": [
+            { "from": "store", "to": "index", "label": "synced" },
+            { "from": "index", "to": "author", "label": "author reads it" },
+            { "from": "author", "to": "rev1", "label": "shares the draft\n+ attachments" },
+            { "from": "rev1", "to": "rev2", "label": "forwards the draft" },
+            { "from": "rev1", "to": "guest", "label": "forwards attachments" },
+            { "from": "rev1", "to": "copy", "label": "copies" },
+            { "from": "rev1", "to": "fork", "label": "starts a new draft" }
+          ]
+        },
+        {
+          "id": "withdraw",
+          "title": "When the author withdraws access from Reviewer 1",
+          "color": "red",
+          "nodeWidth": 560,
+          "nodes": [
+            { "id": "w1", "label": "Reviewer 1 loses the draft and the attachments,\nincluding in the copy and the new draft.\nThe copy keeps its text.", "row": 0, "col": 0, "color": "red", "textWidth": 520 },
+            { "id": "w2", "label": "So do Reviewer 2 and the guest,\nunless someone else still shares it with them.", "row": 1, "col": 0, "color": "red", "textWidth": 520 }
+          ],
+          "edges": [ { "from": "w1", "to": "w2" } ],
+          "text": "Unless the author ticks \"Let them keep the attachments\": then Reviewer 1 keeps the attachments, without the draft.",
+          "textWidth": 560
+        },
+        {
+          "id": "archive",
+          "title": "Archived drafts",
+          "nodeWidth": 440,
+          "nodes": [
+            { "id": "a1", "label": "Everyone who had access\ncan still read the final text.", "row": 0, "col": 0, "textWidth": 400 },
+            { "id": "a2", "label": "No new comments, no forwarding,\nno copies from an archived draft.", "row": 1, "col": 0, "color": "orange", "textWidth": 400 }
+          ],
+          "edges": [ { "from": "a1", "to": "a2", "label": "but" } ]
+        }
+      ]
+    }
+  ]
+}

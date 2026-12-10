@@ -1,0 +1,13 @@
+{
+  "preset": "balanced",
+  "revisions": "in-place",
+  "keep_backups": 3,
+  "cleanup": "ask",
+  "looks": [
+    "chris"
+  ],
+  "writing_guide": null,
+  "min_pt": 12,
+  "footer": null,
+  "pitch": "text"
+}

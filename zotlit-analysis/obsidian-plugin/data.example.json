@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "literatureFolder": "Literature/Papers",
+  "pythonExecutable": "python",
+  "processorPath": "C:/Users/you/.claude/skills/zotlit-analysis/bin/processor.py",
+  "configPath": "C:/Users/you/.claude/skills/zotlit-analysis/bin/personal-config.json",
+  "delayMilliseconds": 3000
+}

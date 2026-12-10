@@ -1,0 +1,49 @@
+{
+  "replace": true,
+  "figures": [{
+    "title": "How a support ticket is handled",
+    "subtitle": "Three parts: where tickets come from, who can see them, and how a reply is produced.",
+    "panels": [
+      { "id": "intake", "title": "1  WHERE TICKETS COME FROM", "nodeTextWidth": 270,
+        "nodes": [
+          { "id": "mail", "label": "Email and web form\nwhat the customer sent", "row": 0, "col": 0, "color": "gray" },
+          { "id": "rules", "label": "A ticket is created when\nan address matches, a form is sent,\nor an agent forwards a message", "row": 0, "col": 1 },
+          { "id": "queue", "label": "Ticket queue\na text copy, updated as\nreplies arrive", "row": 0, "col": 2, "color": "blue" }
+        ],
+        "edges": [
+          { "from": "mail", "to": "rules", "label": "a message" },
+          { "from": "rules", "to": "queue", "label": "stored as text" }
+        ] },
+      { "id": "who", "title": "2  WHO CAN SEE THEM", "nodeTextWidth": 250,
+        "nodes": [
+          { "id": "w1", "label": "Tickets assigned to you", "row": 0, "col": 0 },
+          { "id": "w2", "label": "A team queue\nyou belong to", "row": 0, "col": 1 },
+          { "id": "w3", "label": "A ticket shared with you\n(people or groups)", "row": 0, "col": 2 },
+          { "id": "w4", "label": "A public status page\nyou are offered", "row": 0, "col": 3 },
+          { "id": "all", "label": "My tickets\neverything you can see, and how you have it", "row": 1, "col": 0, "colspan": 4, "color": "blue" }
+        ],
+        "edges": [
+          { "from": "w1", "to": "all" }, { "from": "w2", "to": "all" },
+          { "from": "w3", "to": "all" }, { "from": "w4", "to": "all" }
+        ],
+        "text": "Every share traces back to an owner. Removing a share ends what was passed on through it.",
+        "textWidth": 900 },
+      { "id": "reply", "title": "3  A REPLY", "nodeTextWidth": 240,
+        "text": "If a ticket is marked private, the lookup searches only that customer's history.", "textWidth": 900,
+        "nodes": [
+          { "id": "r1", "label": "Each step\nall tools on from step 1;\nloads a template when needed", "row": 0, "col": 0 },
+          { "id": "r2", "label": "lookup\nat once: the customer's history,\nother tickets, the help center", "row": 0, "col": 1 },
+          { "id": "r3", "label": "Draft reply\nwith [n] links;\nthe last step must answer", "row": 0, "col": 2 },
+          { "id": "r4", "label": "Links\nnothing?", "shape": "diamond", "row": 0, "col": 3 },
+          { "id": "r5", "label": "Reply sent", "row": 0, "col": 4, "color": "green" }
+        ],
+        "edges": [
+          { "from": "r1", "to": "r2", "label": "calls tools" },
+          { "from": "r2", "to": "r3", "label": "results" },
+          { "from": "r3", "to": "r4" },
+          { "from": "r4", "to": "r5", "label": "no" },
+          { "from": "r4", "to": "r1", "label": "yes: sent back once", "side": "below", "color": "red" }
+        ] }
+    ]
+  }]
+}

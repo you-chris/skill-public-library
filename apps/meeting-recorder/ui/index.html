@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meeting Recorder</title>
+<style>
+  :root {
+    color-scheme: light dark;  /* native bits (dropdown lists, checkboxes, scrollbars) follow the theme too */
+    --paper: #EDF0EC;
+    --sheet: #F8F9F6;
+    --ink: #1F2D33;
+    --muted: #66767B;
+    --rule: #D3DAD5;
+    --cobalt: #2D47B8;
+    --cobalt-soft: #E3E8F7;
+    --hilite: #F4E46A;
+    --rec: #C8352B;
+    --warn: #9A5B00;
+    --serif: "Sitka Text", "Sitka", Georgia, serif;
+    --ui: "Bahnschrift", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #161C1F;
+      --sheet: #1D2529;
+      --ink: #DDE5E2;
+      --muted: #8E9DA1;
+      --rule: #2E393E;
+      --cobalt: #97A9FF;
+      --cobalt-soft: #263052;
+      --hilite: #6B6122;
+      --rec: #F0695C;
+      --warn: #E0A84A;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font: 14px/1.45 var(--ui);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+
+  /* ---------- control bar ---------- */
+  #bar { padding: 12px 14px 10px; border-bottom: 1px solid var(--rule); }
+  .titlerow { display: flex; align-items: center; gap: 10px; }
+  #dot { width: 10px; height: 10px; border-radius: 50%; background: var(--rule); flex: none; }
+  body.recording #dot { background: var(--rec); animation: breathe 2.4s ease-in-out infinite; }
+  body.paused #dot { background: var(--warn); }
+  @keyframes breathe { 50% { opacity: .35; } }
+  #name {
+    flex: 1; min-width: 0; border: 0; background: transparent; padding: 2px 0;
+    font: 600 19px/1.2 var(--ui); letter-spacing: .1px;
+    border-bottom: 1px dashed var(--rule);
+  }
+  #name:read-only { border-bottom-color: transparent; }
+  #clock { font: 400 15px var(--ui); font-variant-numeric: tabular-nums; color: var(--muted); }
+  .icon-btn {
+    border: 1px solid transparent; background: transparent; border-radius: 6px;
+    width: 30px; height: 30px; display: grid; place-items: center; cursor: pointer; color: var(--muted);
+  }
+  .icon-btn:hover { border-color: var(--rule); }
+  .icon-btn[aria-pressed="true"] { color: var(--cobalt); background: var(--cobalt-soft); }
+  #testnote { font-size: 12px; color: var(--warn); margin: 4px 0 0 20px; }
+
+  #setup { margin-top: 10px; display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
+  body:not(.idle) #setup { display: none; }
+  #setup label { color: var(--muted); font-size: 13px; }
+  select {
+    width: 100%; min-width: 0; padding: 5px 8px; border: 1px solid var(--rule); border-radius: 6px;
+    background: var(--sheet);
+  }
+
+  .options { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+  .options label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  .seg button { border: 0; background: transparent; padding: 3px 10px; cursor: pointer; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+  .controls { margin-top: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--rule); background: var(--sheet); border-radius: 6px;
+    padding: 6px 14px; cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--muted); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.primary { background: var(--cobalt); border-color: var(--cobalt); color: var(--sheet); font-weight: 600; }
+  body.recording .btn.start, body.paused .btn.start, body.transcribing .btn.start { display: none; }
+  body.idle .btn.pause, body.idle .btn.stop, body.transcribing .btn.pause, body.transcribing .btn.stop { display: none; }
+  body:not(.idle) .btn.upload, body:not(.idle) .btn.test { display: none; }
+
+  .meters { display: grid; grid-template-columns: auto 1fr; gap: 3px 6px; align-items: center;
+            flex: 1; min-width: 140px; font-size: 11px; color: var(--muted); }
+  .meter { height: 5px; background: var(--rule); border-radius: 3px; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; background: var(--ink); transition: width 80ms linear; }
+
+  .switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+  .switch input { appearance: none; width: 32px; height: 18px; border-radius: 9px; background: var(--rule);
+                  position: relative; cursor: pointer; margin: 0; transition: background 150ms; }
+  .switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+                         border-radius: 50%; background: var(--sheet); transition: left 150ms; }
+  .switch input:checked { background: var(--cobalt); }
+  .switch input:checked::after { left: 16px; }
+
+  #status { margin-top: 8px; font-size: 12.5px; color: var(--muted); min-height: 1em; }
+  #status:empty { display: none; }
+
+  /* ---------- transcript ---------- */
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* Three stacked panes. flex-grow sets the split (transcript a bit
+     smaller); dragging a divider rewrites it, see the divider script. */
+  .pane { display: flex; flex-direction: column; min-height: 96px; flex: 1 1 0; }
+  #notesPane { flex-grow: 1.15; }
+  #txPane { flex-grow: 0.95; }
+  #askPane { flex-grow: 1.1; }
+  .pane-head {
+    flex: none; display: flex; align-items: center; gap: 10px; padding: 5px 14px;
+    border-bottom: 1px solid var(--rule); min-height: 30px;
+  }
+  .pane-title { font: 600 13px var(--ui); color: var(--ink); }
+  .pane-head > * { white-space: nowrap; }
+  .pane-body { flex: 1; min-height: 0; }
+  .pane-toggle { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent;
+                 padding: 2px 0; cursor: pointer; color: var(--muted); }
+  .pane-toggle svg { transition: transform 150ms; }
+  .pane-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
+  .hidden-note { font-size: 12px; color: var(--muted); }
+  .head-actions { margin-left: auto; display: flex; gap: 14px; }
+  .mention-chip { border: 0; background: var(--hilite); color: var(--ink); border-radius: 10px;
+                  padding: 1px 9px; font-size: 12px; cursor: pointer; }
+  #txPane.collapsed { flex: none; min-height: 0; }
+  #txPane.collapsed .pane-body { display: none; }
+  #txPane.collapsed + .divider { display: none; }
+
+  #transcriptWrap { position: relative; }
+  #transcript {
+    position: absolute; inset: 0; overflow-y: auto; padding: 12px 16px 16px;
+    font: 15px/1.55 var(--serif); background: var(--sheet);
+  }
+  .line { display: grid; grid-template-columns: 58px 1fr; column-gap: 10px; padding: 1px 0; }
+  .line .t { font: 12px/1.9 var(--ui); font-variant-numeric: tabular-nums; color: var(--muted); }
+  .line .who { font: 600 12.5px var(--ui); margin-right: 6px; }
+  .line.you .who { color: var(--cobalt); }
+  .line.cont .who { display: none; }
+  .line.cont .t { opacity: .6; }
+  .line.turn { margin-top: 8px; }
+  .line .text {
+    background-image: linear-gradient(transparent 58%, var(--hilite) 58%, var(--hilite) 92%, transparent 92%);
+    background-repeat: no-repeat; background-size: 0% 100%;
+    box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  }
+  .line.mention .text { background-size: 100% 100%; }
+  .line.flash .text { animation: swipe 1.6s ease-out; }
+  @keyframes swipe {
+    0% { background-size: 0% 100%; }
+    25%, 70% { background-size: 100% 100%; }
+    100% { background-size: var(--rest, 0%) 100%; }
+  }
+  .line.mention.flash .text { --rest: 100%; }
+  .note { color: var(--muted); font: italic 13px var(--serif); margin: 10px 0 6px 68px; }
+  .empty { color: var(--muted); max-width: 34em; margin: 28px auto; text-align: center; font: 14px/1.6 var(--serif); }
+  .pill {
+    position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+    border: 1px solid var(--rule); background: var(--paper); border-radius: 14px; padding: 4px 12px;
+    font-size: 12.5px; cursor: pointer; box-shadow: 0 2px 8px rgba(20, 30, 35, .12);
+  }
+
+  /* ---------- copy ---------- */
+  .link-btn { border: 0; background: transparent; padding: 2px 0; cursor: pointer;
+              font-size: 12.5px; color: var(--cobalt); }
+  .link-btn:hover:not(:disabled) { text-decoration: underline; }
+  .link-btn:disabled { color: var(--muted); opacity: .6; cursor: default; }
+  .link-btn.done { color: var(--muted); }
+  .q .link-btn { margin-left: auto; font-weight: 400; }
+
+  /* ---------- divider ---------- */
+  .divider { flex: none; height: 9px; cursor: row-resize; display: grid; place-items: center;
+             border-top: 1px solid var(--rule); background: var(--paper); touch-action: none; }
+  .divider::before { content: ""; width: 36px; height: 3px; border-radius: 2px; background: var(--rule); }
+
+  /* ---------- notes + ask ---------- */
+  #askPanel, #notesPanel { display: flex; flex-direction: column; padding: 8px 14px 10px; }
+  #notes {
+    flex: 1; min-height: 50px; width: 100%; resize: none; border: 1px solid var(--rule); border-radius: 6px;
+    background: var(--sheet); color: var(--ink); padding: 7px 10px; font: 14.5px/1.6 var(--serif);
+  }
+  #notes::placeholder, #question::placeholder { color: var(--muted); opacity: 1; }
+  .notes-foot { font-size: 11.5px; color: var(--muted); margin-left: auto; }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip-btn {
+    border: 1px solid var(--rule); background: transparent; border-radius: 15px; padding: 4px 11px;
+    cursor: pointer; font-size: 13px;
+  }
+  .chip-btn:hover:not(:disabled) { border-color: var(--cobalt); color: var(--cobalt); }
+  .chip-btn:disabled { opacity: .45; cursor: default; }
+  form#ask { display: flex; gap: 6px; margin-top: 8px; }
+  #question { flex: 1; min-width: 0; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+  #model { width: auto; }
+  #answers { flex: 1; min-height: 0; overflow-y: auto; margin-top: 10px; padding-right: 4px; }
+  .qa { padding: 8px 0 10px; border-top: 1px solid var(--rule); }
+  .qa:first-child { border-top: 0; }
+  .q { font: 600 13px var(--ui); color: var(--cobalt); display: flex; gap: 8px; align-items: baseline; }
+  .q .meta { font-weight: 400; color: var(--muted); font-size: 12px; }
+  .a { font: 14.5px/1.55 var(--serif); margin-top: 3px; }
+  .a p { margin: 0 0 4px; }
+  .a ul { margin: 2px 0 4px; padding-left: 18px; }
+  .a li { margin: 1px 0; }
+  .a .err { color: var(--rec); font-family: var(--ui); font-size: 13px; }
+  .a.waiting::after { content: "Thinking"; color: var(--muted); font: 13px var(--ui); animation: breathe 1.6s infinite; }
+  .cite {
+    border: 0; background: var(--cobalt-soft); color: var(--cobalt); border-radius: 4px;
+    padding: 0 5px; font: 12px var(--ui); font-variant-numeric: tabular-nums; cursor: pointer; vertical-align: 1px;
+  }
+  .cite:hover { text-decoration: underline; }
+  .hint { color: var(--muted); font: 13.5px/1.55 var(--serif); }
+
+  /* ---------- result ---------- */
+  #result { border-top: 1px solid var(--rule); padding: 10px 14px; font-size: 13px; background: var(--sheet); }
+  #result[hidden] { display: none; }
+  #result .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+  #result .sub { color: var(--muted); margin-top: 2px; }
+  #result.error { color: var(--rec); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body class="idle">
+
+<header id="bar">
+  <div class="titlerow">
+    <span id="dot" aria-hidden="true"></span>
+    <input id="name" value="meeting" aria-label="Meeting name" spellcheck="false">
+    <span id="clock"></span>
+    <button class="icon-btn" id="pin" aria-pressed="false" title="Keep this window on top">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+        <path d="M6 2h4l-.5 4 2.5 2.5H4L6.5 6z"/><path d="M8 8.5V14"/>
+      </svg>
+    </button>
+  </div>
+  <div style="font-size:11px;opacity:.6;padding:2px 12px">Only record people who know and agree to it.</div>
+  <div id="testnote" hidden>Test meeting: stays on this computer, no copy or auto note.</div>
+
+  <div id="setup">
+    <label for="mic">Mic</label><select id="mic"></select>
+    <label for="sys">System audio</label><select id="sys"></select>
+  </div>
+
+  <div class="options">
+    <span class="seg" role="group" aria-label="Meeting type">
+      <button type="button" id="online" aria-pressed="true">Online</button>
+      <button type="button" id="inperson" aria-pressed="false">In person</button>
+    </span>
+    <label><input type="checkbox" id="vault" checked> Copy to my notes folder and write the meeting note</label>
+  </div>
+
+  <div class="controls">
+    <button class="btn primary start" id="startBtn">Start recording</button>
+    <button class="btn pause" id="pauseBtn">Pause</button>
+    <button class="btn stop" id="stopBtn">Stop and save</button>
+    <button class="btn test" id="testBtn">Test sources</button>
+    <div class="meters" aria-hidden="true">
+      <span>Mic</span><span class="meter"><i id="micLvl"></i></span>
+      <span>System</span><span class="meter"><i id="sysLvl"></i></span>
+    </div>
+    <label class="switch"><input type="checkbox" id="live"> Live transcript</label>
+    <button class="btn upload" id="uploadBtn">Transcribe a file</button>
+  </div>
+  <div id="status" role="status"></div>
+</header>
+
+<main>
+  <section class="pane" id="notesPane" aria-label="Notes">
+    <div class="pane-head">
+      <span class="pane-title">Notes</span>
+      <span class="notes-foot" id="notesSaved"></span>
+    </div>
+    <div class="pane-body" id="notesPanel">
+      <textarea id="notes" spellcheck="true" aria-label="Notes"
+                placeholder="Each new line gets the time you started typing it. Notes written before you start recording are kept for the meeting."></textarea>
+    </div>
+  </section>
+
+  <div class="divider" role="separator" aria-orientation="horizontal" title="Drag to resize"></div>
+
+  <section class="pane" id="txPane" aria-label="Live transcript">
+    <div class="pane-head">
+      <button type="button" class="pane-toggle" id="txToggle" aria-expanded="true" aria-controls="transcriptWrap">
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span class="pane-title">Transcript</span>
+      </button>
+      <span class="hidden-note" id="txHiddenNote"></span>
+      <button type="button" class="mention-chip" id="mention" hidden></button>
+      <span class="head-actions">
+        <button type="button" class="link-btn" id="copyTranscript" disabled>Copy transcript</button>
+        <button type="button" class="link-btn" id="copyAll" disabled>Copy everything</button>
+      </span>
+    </div>
+    <div class="pane-body" id="transcriptWrap">
+      <div id="transcript" tabindex="0">
+        <p class="empty">Turn on Live transcript and lines show up here about ten seconds after they're said. You can turn it on partway through; it catches up first.</p>
+      </div>
+      <button class="pill" id="latest" hidden>Jump to latest</button>
+    </div>
+  </section>
+
+  <div class="divider" role="separator" aria-orientation="horizontal" title="Drag to resize"></div>
+
+  <section class="pane" id="askPane" aria-label="Ask Claude">
+    <div class="pane-head"><span class="pane-title">Ask Claude</span></div>
+    <div class="pane-body" id="askPanel">
+      <div class="presets" id="presets"></div>
+      <form id="ask">
+        <input id="question" placeholder="Ask about the meeting" autocomplete="off">
+        <select id="model" aria-label="Model"></select>
+        <button class="btn" id="askBtn" type="submit">Ask</button>
+      </form>
+      <div id="answers">
+        <p class="hint">Ask what you missed. Answers cite the transcript; click a time to jump to that line. Your questions are added to the end of the saved transcript.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="result" hidden></footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let api = null;
+let state = "idle", inPerson = false, previewing = false;
+let lastWho = null, lastLineEl = null;
+let currentAnswer = null, busy = false;
+let meetingName = "meeting", txLines = [], qas = [];  // what the copy buttons copy
+
+function esc(s) {
+  return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+function fmtClock(sec) {
+  const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0");
+}
+
+/* ---------- setup ---------- */
+window.addEventListener("pywebviewready", async () => {
+  api = window.pywebview.api;
+  const info = await api.init();
+  for (const [sel, list] of [[$("mic"), info.mics], [$("sys"), info.loopbacks]]) {
+    sel.innerHTML = list.map((d, i) => `<option value="${i}">${esc(d.name)}</option>`).join("");
+    sel._devices = list;
+  }
+  $("model").innerHTML = info.models.map(m => `<option${m === info.default_model ? " selected" : ""}>${m}</option>`).join("");
+  $("presets").innerHTML = info.presets.map(p => `<button type="button" class="chip-btn" data-preset="${esc(p)}">${esc(p)}</button>`).join("");
+  $("presets").addEventListener("click", e => {
+    const b = e.target.closest("[data-preset]");
+    if (b) ask(b.dataset.preset, b.dataset.preset);
+  });
+  notesBox.value = info.draft || "";
+  updateTestNote();
+  setInterval(poll, 200);
+});
+
+/* ---------- layout ---------- */
+// Remembered between launches. localStorage can be unavailable; the
+// layout just falls back to the defaults then.
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+// Hiding the transcript only hides it: lines keep arriving underneath.
+function setTranscriptHidden(hide) {
+  $("txPane").classList.toggle("collapsed", hide);
+  $("txToggle").setAttribute("aria-expanded", String(!hide));
+  $("txToggle").title = hide ? "Show the transcript" : "Hide the transcript (it keeps running)";
+  store.set("txHidden", hide);
+  updateHiddenNote();
+  const t = $("transcript");
+  if (!hide) t.scrollTop = t.scrollHeight;
+}
+$("txToggle").onclick = () => setTranscriptHidden(!$("txPane").classList.contains("collapsed"));
+function updateHiddenNote() {
+  const hidden = $("txPane").classList.contains("collapsed");
+  // Short, so the header stays one line next to the mention chip; the
+  // toggle's tooltip says it keeps running.
+  $("txHiddenNote").textContent = hidden ? "Hidden" : "";
+}
+
+// Each divider resizes the panes on either side of it, skipping a hidden
+// transcript. Sizes are kept as flex-grow so the split scales with the window.
+const panes = [...document.querySelectorAll("main > .pane")];
+const visiblePanes = () => panes.filter(p => !p.classList.contains("collapsed"));
+for (const div of document.querySelectorAll("main > .divider")) {
+  div.addEventListener("pointerdown", e => {
+    const vis = visiblePanes();
+    const a = [...vis].reverse().find(p => p.compareDocumentPosition(div) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const b = vis.find(p => div.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (!a || !b) return;
+    for (const p of vis) p.style.flexGrow = p.getBoundingClientRect().height;  // grow in px from here on
+    const top = a.getBoundingClientRect().top;
+    const total = a.getBoundingClientRect().height + b.getBoundingClientRect().height;
+    const min = 96;
+    div.setPointerCapture(e.pointerId);
+    const move = ev => {
+      const h = Math.min(total - min, Math.max(min, ev.clientY - top));
+      a.style.flexGrow = h; b.style.flexGrow = total - h;
+    };
+    const up = () => {
+      div.removeEventListener("pointermove", move);
+      div.removeEventListener("pointerup", up);
+      store.set("paneSizes", Object.fromEntries(panes.map(p => [p.id, p.style.flexGrow || null])));
+    };
+    div.addEventListener("pointermove", move);
+    div.addEventListener("pointerup", up);
+  });
+}
+(function restoreLayout() {
+  const sizes = store.get("paneSizes");
+  if (sizes) for (const p of panes) if (sizes[p.id]) p.style.flexGrow = sizes[p.id];
+  if (store.get("txHidden")) setTranscriptHidden(true);
+})();
+
+/* ---------- notes ---------- */
+// The first character typed (or pasted) on an empty line gets the time in
+// front of it, in the transcript's [HH:MM:SS] format, so notes line up with
+// what was being said. Lines written before Start get their time too.
+const notesBox = $("notes");
+const recordingNow = () => state === "recording" || state === "paused";
+
+function emptyLineAt(ta) {
+  const v = ta.value, s = ta.selectionStart;
+  if (s !== ta.selectionEnd) return null;
+  const start = v.lastIndexOf("\n", s - 1) + 1;
+  const nl = v.indexOf("\n", s);
+  const end = nl === -1 ? v.length : nl;
+  return v.slice(start, end).trim() === "" ? { start, end } : null;
+}
+function stampedInsert(ta, text) {
+  const line = emptyLineAt(ta);
+  if (!line) return false;
+  const stamp = `[${new Date().toTimeString().slice(0, 8)}] `;
+  ta.setRangeText(stamp + text, line.start, line.end, "end");
+  ta.dispatchEvent(new Event("input"));
+  return true;
+}
+// beforeinput rather than keydown: it also catches Windows dictation
+// (Win+H), paste and drag-and-drop, which never fire a key event.
+notesBox.addEventListener("beforeinput", e => {
+  if (e.isComposing || !["insertText", "insertFromPaste", "insertFromDrop", "insertReplacementText"].includes(e.inputType)) return;
+  const text = e.data ?? (e.dataTransfer && e.dataTransfer.getData("text/plain"));
+  if (!text || !text.trim()) return;  // a space or blank paste on an empty line isn't a note yet
+  if (stampedInsert(notesBox, text.replace(/^\s+/, ""))) e.preventDefault();
+});
+
+let saveTimer = null;
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  $("notesSaved").textContent = "";
+  saveTimer = setTimeout(saveNotes, 700);
+}
+async function saveNotes() {
+  clearTimeout(saveTimer);
+  if (!api) return;
+  const r = await api.save_notes(notesBox.value);
+  $("notesSaved").textContent = r && r.error ? r.error
+    : (recordingNow() || state === "transcribing") ? "Saved with this meeting" : "Saved for your next meeting";
+}
+notesBox.addEventListener("input", () => { scheduleSave(); updateCopyButtons(); });
+
+const deviceIndex = (sel) => sel._devices ? sel._devices[sel.value].index : null;
+
+async function updateTestNote() {
+  $("testnote").hidden = !(api && await api.is_test($("name").value));
+}
+$("name").addEventListener("input", updateTestNote);
+
+$("online").onclick = () => setInPerson(false);
+$("inperson").onclick = () => setInPerson(true);
+function setInPerson(v) {
+  inPerson = v;
+  $("online").setAttribute("aria-pressed", String(!v));
+  $("inperson").setAttribute("aria-pressed", String(v));
+}
+
+$("pin").onclick = () => {
+  const on = $("pin").getAttribute("aria-pressed") !== "true";
+  $("pin").setAttribute("aria-pressed", String(on));
+  api.set_on_top(on);
+};
+
+$("testBtn").onclick = async () => {
+  previewing = !previewing;
+  const r = await api.preview(previewing, deviceIndex($("mic")), deviceIndex($("sys")));
+  if (r.error) { previewing = false; showStatus("Couldn't test sources: " + r.error); }
+  $("testBtn").textContent = previewing ? "Stop test" : "Test sources";
+  if (previewing) showStatus("Talk and play some audio; both bars should move.");
+};
+for (const sel of [$("mic"), $("sys")]) sel.addEventListener("change", () => {
+  if (previewing) api.preview(true, deviceIndex($("mic")), deviceIndex($("sys")));
+});
+
+$("startBtn").onclick = async () => {
+  if (previewing) { previewing = false; $("testBtn").textContent = "Test sources"; }
+  $("result").hidden = true;
+  const r = await api.start({ name: $("name").value, mic: deviceIndex($("mic")), sys: deviceIndex($("sys")),
+                              in_person: inPerson, live: $("live").checked, notes: notesBox.value });
+  if (r.error) { showStatus(r.error); return; }
+  $("name").readOnly = true;
+};
+$("pauseBtn").onclick = async () => { await api.pause_resume(); };
+$("stopBtn").onclick = async () => {
+  await saveNotes();  // anything typed in the last moment goes in too
+  await api.stop({ in_person: inPerson, to_vault: $("vault").checked });
+};
+$("uploadBtn").onclick = async () => {
+  $("result").hidden = true;
+  const r = await api.upload($("vault").checked);
+  if (r && r.error) showStatus(r.error);
+};
+$("live").addEventListener("change", () => api.set_live($("live").checked));
+
+// A message from a click (an error, a hint) holds for a few seconds before
+// the server's running status takes the line back.
+let localStatusUntil = 0;
+function showStatus(s) { $("status").textContent = s || ""; localStatusUntil = Date.now() + 6000; }
+
+/* ---------- heartbeat ---------- */
+let polling = false;
+async function poll() {
+  if (polling || !api) return;
+  polling = true;
+  try {
+    const p = await api.poll();
+    if (p.reset) resetTranscript(p.meeting);
+    setState(p.state);
+    if ($("live").checked !== p.live_on) $("live").checked = p.live_on;
+    if (Date.now() > localStatusUntil) $("status").textContent = p.live_status || "";
+    $("micLvl").style.width = (p.levels[0] * 100) + "%";
+    $("sysLvl").style.width = (p.levels[1] * 100) + "%";
+    $("clock").textContent = p.elapsed != null ? fmtClock(p.elapsed) : "";
+    if (p.lines.length) addLines(p.lines);
+    for (const [kind, payload] of p.answers) onAnswerEvent(kind, payload);
+    if (p.companion_busy === false && busy && !currentAnswer) setBusy(false);
+    if (p.result) showResult(p.result);
+  } catch (e) {
+    console.error(e);
+  } finally {
+    polling = false;
+  }
+}
+
+function setState(s) {
+  if (s === state) return;
+  state = s;
+  document.body.className = s;
+  $("pauseBtn").textContent = s === "paused" ? "Resume" : "Pause";
+  $("name").readOnly = s !== "idle";
+}
+
+/* ---------- transcript ---------- */
+const tx = $("transcript");
+const atBottom = () => tx.scrollHeight - tx.scrollTop - tx.clientHeight < 40;
+tx.addEventListener("scroll", () => { if (atBottom()) $("latest").hidden = true; });
+$("latest").onclick = () => { tx.scrollTop = tx.scrollHeight; $("latest").hidden = true; };
+
+function resetTranscript(meeting) {
+  tx.innerHTML = `<p class="empty">Recording “${esc(meeting)}”. Turn on Live transcript to follow along here.</p>`;
+  lastWho = null;
+  meetingName = meeting; txLines = []; qas = [];
+  updateCopyButtons();
+  $("answers").innerHTML = `<p class="hint">Ask what you missed. Answers cite the transcript; click a time to jump to that line.</p>`;
+  $("mention").hidden = true;
+  currentAnswer = null; setBusy(false);
+}
+
+function addLines(lines) {
+  const stick = atBottom();
+  const empty = tx.querySelector(".empty");
+  if (empty) empty.remove();
+  let mention = null;
+  txLines.push(...lines);
+  updateCopyButtons();
+  for (const l of lines) {
+    if (l.note) {
+      tx.insertAdjacentHTML("beforeend", `<p class="note">${esc(l.note)}</p>`);
+      lastWho = null;
+      continue;
+    }
+    const el = document.createElement("div");
+    const same = l.who === lastWho;
+    el.className = "line" + (l.who === "You" ? " you" : "") + (same ? " cont" : " turn") + (l.mention ? " mention" : "");
+    el.dataset.t = l.t;
+    el.innerHTML = `<span class="t">${l.t}</span><span><span class="who">${esc(l.who)}</span><span class="text">${esc(l.text)}</span></span>`;
+    tx.appendChild(el);
+    lastWho = l.who;
+    if (l.mention) mention = el;
+  }
+  if (stick) tx.scrollTop = tx.scrollHeight;
+  else $("latest").hidden = false;
+  if (mention) {
+    const m = $("mention");
+    m.textContent = `Mentioned ${mention.dataset.t}`;
+    m.title = "Someone said your name. Click to see the line.";
+    m.onclick = () => { jumpTo(mention.dataset.t); m.hidden = true; };
+    m.hidden = false;
+  }
+}
+
+function toSec(t) { const [h, m, s] = t.split(":").map(Number); return h * 3600 + m * 60 + s; }
+function jumpTo(t) {
+  if ($("txPane").classList.contains("collapsed")) setTranscriptHidden(false);
+  const target = toSec(t);
+  // Latest line at or just before the cited time. Lines from the two tracks
+  // can land a few seconds out of order, so check them all.
+  let best = null, bestT = -1;
+  for (const el of tx.querySelectorAll(".line")) {
+    const s = toSec(el.dataset.t);
+    if (s <= target + 1 && s >= bestT) { best = el; bestT = s; }
+  }
+  best = best || tx.querySelector(".line");
+  if (!best) return;
+  best.scrollIntoView({ block: "center", behavior: "smooth" });
+  best.classList.remove("flash"); void best.offsetWidth; best.classList.add("flash");
+}
+
+
+/* ---------- companion ---------- */
+$("ask").addEventListener("submit", e => {
+  e.preventDefault();
+  const q = $("question").value.trim();
+  if (!q) return;
+  $("question").value = "";
+  ask(q, q);
+});
+
+function setBusy(b) {
+  busy = b;
+  for (const el of document.querySelectorAll(".chip-btn, #askBtn")) el.disabled = b;
+  $("model").disabled = b;
+}
+
+async function ask(label, question) {
+  if (busy) return;
+  const hint = $("answers").querySelector(".hint");
+  const model = $("model").value;
+  const r = await api.ask(label, question, model);
+  if (r.error) {
+    $("answers").insertAdjacentHTML("beforeend", `<div class="qa"><div class="a"><span class="err">${esc(r.error)}</span></div></div>`);
+    scrollAnswers();
+    return;
+  }
+  if (hint) hint.remove();
+  const now = new Date().toTimeString().slice(0, 5);
+  const qa = document.createElement("div");
+  qa.className = "qa";
+  qa.innerHTML = `<div class="q">${esc(label)}<span class="meta">${esc(r.model)}, ${now}</span>
+                  <button type="button" class="link-btn" disabled>Copy</button></div><div class="a waiting"></div>`;
+  $("answers").appendChild(qa);
+  currentAnswer = { el: qa.querySelector(".a"), raw: "", started: Date.now(),
+                    label, model: r.model, asked: now, error: null, copyBtn: qa.querySelector(".link-btn") };
+  qas.push(currentAnswer);
+  const entry = currentAnswer;
+  entry.copyBtn.onclick = () => copy(formatQA(entry), entry.copyBtn);
+  setBusy(true);
+  scrollAnswers();
+}
+
+function scrollAnswers() { const a = $("answers"); a.scrollTop = a.scrollHeight; }
+
+function onAnswerEvent(kind, payload) {
+  if (!currentAnswer) return;
+  if (kind === "text") {
+    currentAnswer.raw += payload;
+    currentAnswer.el.classList.remove("waiting");
+    currentAnswer.el.innerHTML = renderAnswer(currentAnswer.raw);
+  } else {
+    currentAnswer.el.classList.remove("waiting");
+    if (kind === "error") {
+      currentAnswer.error = payload;
+      currentAnswer.el.insertAdjacentHTML("beforeend", `<span class="err">${esc(payload)}</span>`);
+    }
+    currentAnswer.copyBtn.disabled = false;
+    updateCopyButtons();
+    const secs = Math.round((Date.now() - currentAnswer.started) / 1000);
+    const meta = currentAnswer.el.parentElement.querySelector(".meta");
+    meta.textContent += `, ${secs}s`;
+    currentAnswer = null;
+    setBusy(false);
+  }
+  scrollAnswers();
+}
+
+// Same backstop as companion.clean(), on the whole running answer so a dash
+// or "**" split across stream chunks still gets caught.
+function cleanAnswer(raw) {
+  return raw.replace(/\*\*/g, "").replace(/\s*—\s*/g, ", ").replace(/–/g, "-");
+}
+
+function renderAnswer(raw) {
+  raw = cleanAnswer(raw);
+  const cite = s => esc(s).replace(/\[?(\d{1,2}:\d\d:\d\d)\]?/g, (_, t) =>
+    `<button type="button" class="cite" data-t="${t.padStart(8, "0")}">${t}</button>`);
+  let html = "", inList = false;
+  for (const line of raw.split("\n")) {
+    const item = line.match(/^\s*[-•]\s+(.*)/);
+    if (item) {
+      if (!inList) { html += "<ul>"; inList = true; }
+      html += `<li>${cite(item[1])}</li>`;
+    } else {
+      if (inList) { html += "</ul>"; inList = false; }
+      if (line.trim()) html += `<p>${cite(line)}</p>`;
+    }
+  }
+  return html + (inList ? "</ul>" : "");
+}
+$("answers").addEventListener("click", e => {
+  const c = e.target.closest(".cite");
+  if (c) jumpTo(c.dataset.t);
+});
+
+/* ---------- copy ---------- */
+// Markdown, so it pastes cleanly into notes apps and chat and still reads
+// fine as plain text in an email.
+function updateCopyButtons() {
+  const anyLines = txLines.some(l => !l.note);
+  $("copyTranscript").disabled = !anyLines;
+  $("copyAll").disabled = !anyLines && !qas.some(q => q.raw || q.error) && !formatNotes();
+}
+
+function headerBlock() {
+  const spoken = txLines.filter(l => !l.note);
+  const date = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  let span = "";
+  if (spoken.length) {
+    const from = spoken[0].t.slice(0, 5), to = spoken[spoken.length - 1].t.slice(0, 5);
+    span = from === to ? `, ${from}` : `, ${from} to ${to}`;
+  }
+  return `# ${meetingName}\n${date}${span}`;
+}
+
+function formatTranscript() {
+  // Consecutive lines from one speaker become one paragraph under one label.
+  const blocks = [];
+  let cur = null;
+  for (const l of txLines) {
+    if (l.note) { blocks.push(`_${l.note}_`); cur = null; continue; }
+    if (cur && cur.who === l.who) { cur.text.push(l.text); continue; }
+    cur = { who: l.who, t: l.t, text: [l.text] };
+    blocks.push(cur);
+  }
+  return blocks.map(b => typeof b === "string" ? b : `**${b.who}** (${b.t})\n${b.text.join(" ")}`).join("\n\n");
+}
+
+function formatNotes() {
+  return notesBox.value.trim();
+}
+
+function formatQA(q) {
+  const answer = q.error ? `(No answer: ${q.error})` : cleanAnswer(q.raw).trim();
+  return `**${q.label}** (asked ${q.asked}, ${q.model})\n${answer}`;
+}
+
+const TRANSCRIPT_NOTE = "_Live transcript, about 10 seconds behind. \"Them\" is everyone else on the call; names may be misheard._";
+
+$("copyTranscript").onclick = () =>
+  copy(`${headerBlock()}\n${TRANSCRIPT_NOTE}\n\n${formatTranscript()}`, $("copyTranscript"));
+
+$("copyAll").onclick = () => {
+  const answered = qas.filter(q => q.raw || q.error);
+  const parts = [headerBlock()];
+  if (answered.length) parts.push("## Questions to Claude\n\n" + answered.map(formatQA).join("\n\n"));
+  const notes = formatNotes();
+  if (notes) parts.push("## My notes\n\n" + notes);
+  if (txLines.some(l => !l.note)) parts.push(`## Transcript so far\n${TRANSCRIPT_NOTE}\n\n${formatTranscript()}`);
+  copy(parts.join("\n\n"), $("copyAll"));
+};
+
+async function copy(text, btn) {
+  const r = await api.copy_text(text);
+  if (r && r.error) { showStatus(r.error); return; }
+  const label = btn.textContent;
+  btn.textContent = "Copied";
+  btn.classList.add("done");
+  setTimeout(() => { btn.textContent = label; btn.classList.remove("done"); }, 1500);
+}
+
+/* ---------- result ---------- */
+function showResult(r) {
+  const f = $("result");
+  f.hidden = false;
+  f.className = r.error ? "error" : "";
+  if (r.error) { f.textContent = r.error; showStatus(""); return; }
+  if (r.kind === "recording") {
+    // The notes are in the transcript now; clear the pad for the next
+    // meeting. (A transcribed upload leaves your pre-notes alone.)
+    const hadNotes = notesBox.value.trim();
+    notesBox.value = "";
+    saveNotes();
+    $("notesSaved").textContent = hadNotes ? "Your notes were added to the transcript." : "";
+    updateCopyButtons();
+  }
+  let where;
+  if (r.test) where = "Test meeting, so it stays on this computer: no copy or auto note.";
+  else if (r.vault) where = "Copied to your notes folder; the meeting note is being written.";
+  else where = "Kept on this computer only.";
+  const extra = [r.speakers, r.device ? `Whisper ran on ${r.device}.` : null].filter(Boolean).join(" ");
+  f.innerHTML = `<div class="row"><strong>Transcript saved</strong><button class="btn" id="openT">Open</button></div>
+                 <div class="sub">${esc(where)}${extra ? " " + esc(extra) : ""}</div>`;
+  $("openT").onclick = () => api.open_path(r.transcript);
+  showStatus("");
+}
+</script>
+</body>
+</html>

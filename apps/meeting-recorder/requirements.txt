@@ -1,0 +1,6 @@
+PyAudioWPatch
+faster-whisper
+pyannote.audio
+numpy
+scipy
+pywebview

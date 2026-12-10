@@ -1,0 +1,265 @@
+{
+ "tech": [
+  {
+   "source": "STAT News",
+   "url": "https://www.statnews.com/feed/",
+   "filter": true
+  },
+  {
+   "source": "STAT News Health Tech",
+   "url": "https://www.statnews.com/category/health-tech/feed/",
+   "filter": false
+  },
+  {
+   "source": "Fierce Healthcare",
+   "url": "https://www.fiercehealthcare.com/rss.xml",
+   "filter": true
+  },
+  {
+   "source": "Healthcare Dive",
+   "url": "https://www.healthcaredive.com/feeds/news/",
+   "filter": true
+  },
+  {
+   "source": "MedCity News",
+   "url": "https://medcitynews.com/feed/",
+   "filter": true
+  },
+  {
+   "source": "KFF Health News",
+   "url": "https://kffhealthnews.org/feed/",
+   "filter": true
+  },
+  {
+   "source": "VentureBeat AI",
+   "url": "https://venturebeat.com/category/ai/feed/",
+   "filter": false
+  },
+  {
+   "source": "TechCrunch AI",
+   "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+   "filter": false
+  },
+  {
+   "source": "The Verge AI",
+   "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+   "filter": false
+  },
+  {
+   "source": "Ars Technica AI",
+   "url": "https://arstechnica.com/ai/feed/",
+   "filter": false
+  },
+  {
+   "source": "Wired AI",
+   "url": "https://www.wired.com/feed/tag/ai/latest/rss",
+   "filter": false
+  },
+  {
+   "source": "The Guardian AI",
+   "url": "https://www.theguardian.com/technology/artificialintelligenceai/rss",
+   "filter": false
+  },
+  {
+   "source": "MIT Technology Review",
+   "url": "https://www.technologyreview.com/feed/",
+   "filter": true
+  },
+  {
+   "source": "WSJ Opinion",
+   "url": "https://feeds.content.dowjones.io/public/rss/RSSOpinion",
+   "filter": true,
+   "paywalled": true
+  },
+  {
+   "source": "WSJ Tech",
+   "url": "https://feeds.content.dowjones.io/public/rss/RSSWSJD",
+   "filter": true,
+   "paywalled": true
+  },
+  {
+   "source": "WSJ Health",
+   "url": "https://feeds.content.dowjones.io/public/rss/socialhealth",
+   "filter": true,
+   "paywalled": true
+  },
+  {
+   "source": "NYT Health",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Health.xml",
+   "filter": true,
+   "paywalled": true
+  },
+  {
+   "source": "NYT Technology",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
+   "filter": true,
+   "paywalled": true
+  },
+  {
+   "source": "NYT Opinion",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Opinion.xml",
+   "filter": true,
+   "paywalled": true
+  },
+  {
+   "source": "Simon Willison",
+   "url": "https://simonwillison.net/atom/everything/",
+   "filter": false,
+   "max_items": 15
+  },
+  {
+   "source": "Hugging Face Blog",
+   "url": "https://huggingface.co/blog/feed.xml",
+   "filter": false,
+   "max_items": 15
+  },
+  {
+   "source": "Latent Space",
+   "url": "https://www.latent.space/feed",
+   "filter": false
+  },
+  {
+   "source": "Interconnects",
+   "url": "https://www.interconnects.ai/feed",
+   "filter": false
+  },
+  {
+   "source": "Import AI",
+   "url": "https://importai.substack.com/feed",
+   "filter": false
+  },
+  {
+   "source": "Ahead of AI",
+   "url": "https://magazine.sebastianraschka.com/feed",
+   "filter": false
+  },
+  {
+   "source": "Hacker News",
+   "url": "https://hnrss.org/frontpage?points=100",
+   "filter": true
+  },
+  {
+   "source": "Google News",
+   "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=(%22artificial+intelligence%22+OR+AI+OR+chatbot)+(health+OR+medical+OR+patients+OR+doctors)+when:3d",
+   "filter": false,
+   "max_items": 30
+  },
+  {
+   "source": "Google News",
+   "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%22AI+agent%22+OR+%22AI+agents%22+OR+%22agentic+AI%22+when:3d",
+   "filter": false,
+   "max_items": 30
+  },
+  {
+   "source": "Google News",
+   "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=(LLM+OR+%22language+model%22)+(architecture+OR+inference+OR+%22open-weight%22+OR+%22open+source%22+OR+benchmark+OR+%22context+window%22+OR+%22fine-tuning%22+OR+RAG+OR+MCP)+when:3d",
+   "filter": false,
+   "max_items": 30
+  }
+ ],
+ "academy": [
+  {
+   "source": "NIH Guide funding",
+   "url": "https://grants.nih.gov/grants/guide/newsfeed/fundingopps.xml",
+   "filter": true
+  },
+  {
+   "source": "FDA press",
+   "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml",
+   "filter": true
+  },
+  {
+   "source": "Science news",
+   "url": "https://www.science.org/rss/news_current.xml",
+   "filter": true
+  },
+  {
+   "source": "Nature news",
+   "url": "https://www.nature.com/nature.rss",
+   "filter": true,
+   "link_contains": "d41586"
+  },
+  {
+   "source": "Inside Higher Ed",
+   "url": "https://www.insidehighered.com/rss.xml",
+   "filter": true
+  },
+  {
+   "source": "Retraction Watch",
+   "url": "https://retractionwatch.com/feed/",
+   "filter": true
+  },
+  {
+   "source": "Google News",
+   "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=(NIH+OR+NSF+OR+ARPA-H)+(AI+OR+%22digital+health%22)+(funding+OR+grant+OR+notice)+when:7d",
+   "filter": false,
+   "max_items": 20
+  },
+  {
+   "source": "Google News",
+   "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=(FDA+OR+HHS)+(%22generative+AI%22+OR+%22AI-enabled%22)+(oversight+OR+guidance+OR+regulation)+when:7d",
+   "filter": false,
+   "max_items": 20
+  },
+  {
+   "source": "Google News",
+   "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=(NIH+OR+NSF+OR+%22federal+research%22)+(%22indirect+costs%22+OR+%22grant+terminations%22+OR+%22funding+cuts%22+OR+%22peer+review%22+OR+%22policy+change%22)+when:3d",
+   "filter": false,
+   "max_items": 20
+  },
+  {
+   "source": "Google News",
+   "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=(journal+OR+publisher+OR+%22peer+review%22+OR+%22research+integrity%22)+(%22AI+policy%22+OR+%22AI-generated%22+OR+%22AI+disclosure%22+OR+retraction)+when:3d",
+   "filter": false,
+   "max_items": 20
+  },
+  {
+   "source": "Google News",
+   "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=(university+OR+%22medical+school%22+OR+%22business+school%22)+(%22AI+policy%22+OR+%22AI+curriculum%22+OR+%22AI+in+the+classroom%22+OR+%22faculty%22+OR+postdocs)+when:3d",
+   "filter": false,
+   "max_items": 20
+  },
+  {
+   "source": "STAT News Academics",
+   "url": "https://www.statnews.com/category/health/feed/",
+   "filter": true
+  }
+ ],
+ "journals": [
+  {
+   "source": "Nature Medicine",
+   "url": "https://www.nature.com/nm.rss",
+   "filter": true
+  },
+  {
+   "source": "Nature Human Behaviour",
+   "url": "https://www.nature.com/nathumbehav.rss",
+   "filter": true
+  },
+  {
+   "source": "Lancet Digital Health",
+   "url": "https://www.thelancet.com/rssfeed/landig_current.xml",
+   "filter": false
+  },
+  {
+   "source": "NEJM AI",
+   "url": "https://ai.nejm.org/action/showFeed?type=etoc&feed=rss&jc=ai",
+   "filter": false
+  },
+  {
+   "source": "JMIR",
+   "url": "https://www.jmir.org/feed/atom",
+   "filter": true
+  },
+  {
+   "source": "IEEE TVCG",
+   "url": "https://ieeexplore.ieee.org/rss/TOC2945.XML",
+   "filter": true
+  },
+  {
+   "source": "BMJ",
+   "url": "https://www.bmj.com/rss/recent.xml",
+   "filter": true
+  }
+ ]
+}

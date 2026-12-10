@@ -1,0 +1,5 @@
+numpy
+fastembed
+Pillow
+beautifulsoup4
+certifi

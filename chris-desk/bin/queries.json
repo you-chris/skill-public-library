@@ -1,0 +1,11 @@
+{
+  "note": "Paper search queries, each tied to a project. 'q' goes to Europe PMC (PubMed, PMC, medRxiv) and OpenAlex. 'arxiv' is an explicit arXiv query because arXiv ANDs every term. 'days' is how far back to look (14 means papers older than two weeks are not news). Copy this file to personal-queries.json and edit it; the desk uses the personal file when it exists.",
+  "queries": [
+    {
+      "project": "Example project",
+      "days": 14,
+      "q": "(\"large language model\" OR chatbot) AND (trial OR evaluation)",
+      "arxiv": "all:\"language model\" AND all:evaluation"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "_note": "Template. Copy to personal-config.json (same folder) and set vaultPath. Paths may use ~ and are relative to this folder otherwise. State, log and temporary run files live in dataDir, outside git. SETUP.md explains every key.",
+  "vaultPath": "~/Documents/MyVault",
+  "literatureFolder": "Literature/Papers",
+  "paperAssetsFolder": "Literature/Paper Assets",
+  "projectContextFolder": null,
+  "guidanceFiles": [],
+  "dataDir": "~/.claude/zotlit-analysis-data",
+  "stateFile": "~/.claude/zotlit-analysis-data/state.json",
+  "logFile": "~/.claude/zotlit-analysis-data/workflow.log",
+  "claudeExecutable": "claude",
+  "claudeTimeoutSeconds": 1800,
+  "model": "sonnet",
+  "automaticModel": "sonnet",
+  "regenerationModel": "sonnet",
+  "systemBreakdownModel": "sonnet",
+  "questionModel": "sonnet",
+  "refusalFallbackModel": "sonnet",
+  "systemBreakdownMaxVisuals": 6,
+  "pdftoppmExecutable": "",
+  "automaticAnalysisMode": "fast",
+  "regenerationAnalysisMode": "deep",
+  "fastContextFolders": [
+    "Projects",
+    "Notes"
+  ],
+  "fastMaxContextNotes": 3,
+  "fastMaxContextCharsPerNote": 2500,
+  "contextFolders": [
+    "Projects",
+    "Notes",
+    "Literature/Papers"
+  ],
+  "maxContextNotes": 8,
+  "maxContextCharsPerNote": 6000
+}

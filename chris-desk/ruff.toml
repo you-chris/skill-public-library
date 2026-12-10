@@ -1,0 +1,6 @@
+# chris-desk predates the repo lint setup: keep the root rules, but don't fail on
+# style-only patterns in the existing code (semicolon one-liners, lambdas, zip strictness).
+extend = "../ruff.toml"
+
+[lint]
+extend-ignore = ["E702", "E731", "B905", "B007", "UP017"]

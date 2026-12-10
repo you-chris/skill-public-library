@@ -1,0 +1,4 @@
+# Terms Whisper should spell right, one per line, most important first.
+# Copy this file to personal-vocab.txt and put your own here: product names,
+# nicknames, words said as words. (Names from peopleFile / rosterFile in the
+# config are added automatically.)

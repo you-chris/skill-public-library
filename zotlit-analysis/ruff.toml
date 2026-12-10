@@ -1,0 +1,5 @@
+# Ported from Codex (2026-12-03): keep the root rules; timezone.utc is left as written.
+extend = "../ruff.toml"
+
+[lint]
+extend-ignore = ["UP017"]

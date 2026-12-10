@@ -1,0 +1,75 @@
+{
+ "source": "recording.mp4",
+ "output_dir": "..",
+ "work_dir": "work",
+ "theme": {"navy": [0, 45, 114], "accent": [104, 172, 229], "highlight": [255, 200, 69], "ink": [12, 16, 28]},
+ "crops": {
+  "app": [320, 180, 1280, 720]
+ },
+ "segments": {
+  "title": {
+   "kind": "card",
+   "kicker": "Live demo",
+   "title": "Invoice Checker",
+   "subtitle": "A first pass over an invoice, before a person reviews it",
+   "note": "Full walkthrough  ·  Sample invoice, no real data",
+   "narration": [
+    "This is the invoice checker running on a sample invoice.",
+    "It compares the invoice with the purchase order and lists what needs fixing before a person looks at it."
+   ]
+  },
+  "run": {
+   "kind": "clip",
+   "ranges": [[12.0, 30.0]],
+   "crop": "app",
+   "step": "Run the check",
+   "typed": "check invoice-104.pdf against PO-77",
+   "narration": [
+    "We give it the invoice and the purchase order number, and it starts reading both files.",
+    "The check takes a few seconds, so this part is sped up."
+   ]
+  },
+  "res": {
+   "kind": "still",
+   "t": 34.0,
+   "crop": [320, 180, 1280, 720],
+   "step": "Read the results",
+   "highlights": [[420, 300, 1180, 380, "Total does not match"], [420, 400, 1180, 470, null]],
+   "narration": [
+    "The first finding is that the invoice total is higher than the purchase order.",
+    "The second is a line item that appears twice."
+   ]
+  },
+  "turn2": {
+   "kind": "clip",
+   "ranges": [[52.0, 61.0]],
+   "crop": "app",
+   "step": "Ask a follow-up",
+   "follow": 1,
+   "hold_highlights": [[420, 520, 1180, 600, null]],
+   "narration": [
+    "Asking why the totals differ brings back the two lines that cause the gap."
+   ]
+  },
+  "end": {
+   "kind": "card",
+   "kicker": "Takeaway",
+   "lines": ["It reads both documents and compares them.", "A person still decides whether to pay."],
+   "narration": [
+    "The checker does the comparison, and the decision to pay stays with a person."
+   ]
+  }
+ },
+ "versions": {
+  "full": {
+   "output": "Invoice_Checker_Full.mp4",
+   "steps": ["Run the check", "Read the results"],
+   "segments": ["title", "run", "res", "turn2", "end"]
+  },
+  "short": {
+   "output": "Invoice_Checker_Short.mp4",
+   "steps": ["Run the check", "Read the results"],
+   "segments": ["title", "run", "res", "end"]
+  }
+ }
+}
