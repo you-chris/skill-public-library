@@ -3,6 +3,7 @@ Simple GUI: Start / Pause / Resume / Stop a meeting recording.
 Stop automatically runs transcription and shows you the result.
 """
 
+import gc
 import os
 import queue
 import re
@@ -591,6 +592,13 @@ class App:
             self.root.after(0, self._on_transcribe_done, out_path, vault_dest, diarize_error, had_token, whisper_device, None)
         except Exception as e:
             self.root.after(0, self._on_transcribe_done, None, None, None, False, None, str(e))
+        finally:
+            self._release_model()
+
+    def _release_model(self):
+        """Give the post-meeting model's GPU memory back (about 4 GB for large-v3) instead of holding it until the app closes."""
+        self.whisper_model = None
+        gc.collect()
 
     def _on_transcribe_done(self, out_path, vault_dest, diarize_error, had_token, whisper_device, error):
         self.upload_btn.config(state="normal")
@@ -636,6 +644,8 @@ class App:
             self.root.after(0, self._on_upload_done, out_path, vault_dest, diarize_error, had_token, None)
         except Exception as e:
             self.root.after(0, self._on_upload_done, None, None, None, False, str(e))
+        finally:
+            self._release_model()
 
     def _on_upload_done(self, out_path, vault_dest, diarize_error, had_token, error):
         self.start_btn.config(state="normal")

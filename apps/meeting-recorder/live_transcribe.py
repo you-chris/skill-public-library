@@ -24,7 +24,7 @@ writes it when the box is unticked or at Stop), or when the parent app
 process is gone.
 
 Usage:
-    python live_transcribe.py <session_dir> [--parent-pid N] [--in-person] [--model small]
+    python live_transcribe.py <session_dir> [--parent-pid N] [--in-person] [--model large-v3-turbo]
 """
 
 import argparse
@@ -38,7 +38,7 @@ from pathlib import Path
 import numpy as np
 from scipy.signal import resample_poly
 
-from gpu_support import load_whisper_model
+from gpu_support import LIVE_MODEL, load_whisper_model
 from vocab import apply_fixes, hotwords
 
 # Names and jargon Whisper garbles without a hint; set in main() from the
@@ -192,7 +192,7 @@ def main():
     parser.add_argument("session_dir", type=Path)
     parser.add_argument("--parent-pid", type=int, default=None)
     parser.add_argument("--in-person", action="store_true")
-    parser.add_argument("--model", default="small")
+    parser.add_argument("--model", default=LIVE_MODEL)
     args = parser.parse_args()
 
     session_dir = args.session_dir

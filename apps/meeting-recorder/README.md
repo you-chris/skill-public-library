@@ -78,7 +78,7 @@ venv\Scripts\python.exe -m pip install torch torchaudio --index-url https://down
 - **Copy to a notes folder and auto note:** set `rawTranscriptsDir` to copy each finished transcript there, and
   `autoNote` to true to start a background `claude -p "/transcript-note <file>"` (needs the `transcript-note`
   skill from this repo). `--no-vault`, the window's checkbox, or `MEETING_RECORDER_NO_AUTONOTE=1` turn it off.
-- **Whisper models:** the live captions use `small` (fast). The transcript made after the meeting uses `large-v3-turbo` (large-v3 accuracy, about 2-3 GB of GPU memory, about 1.5 GB download on first use). If the GPU is too busy to load it, the recorder falls back to `small` on the GPU, then to CPU. Change `FINAL_MODEL` in `gpu_support.py` (`large-v3` is the most accurate, `small` goes back to before).
+- **Whisper models:** the live captions use `large-v3-turbo` (about 2 GB of GPU memory, about 25 times faster than real time). The transcript made after the meeting uses `large-v3`, the most accurate (about 4 GB, about 1.5 GB download on first use for each model); that model is released as soon as the transcript is written. If the GPU is too busy to load one, the recorder falls back to `small` on the GPU, then to CPU. Change `LIVE_MODEL` and `FINAL_MODEL` in `gpu_support.py` (`small` is the lightest).
 - **Word list:** names from `peopleFile` and `rosterFile` plus `personal-vocab.txt` are passed to Whisper as
   hints, and `personal-fixes.txt` (`wrong => right`) corrects errors that keep coming back. Start from
   `vocab.example.txt`, `vocab_exclude.example.txt` and `fixes.example.txt`.

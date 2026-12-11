@@ -69,11 +69,11 @@ def resolve_torch_device(preferred: str = "auto") -> str:
     return "cpu"
 
 
-# The live captions need speed, so they stay on "small". The transcript made after the meeting uses the
-# bigger model: "large-v3-turbo" is large-v3 accuracy at about 2-3 GB of GPU memory (large-v3 itself needs
-# 3-4 GB). Change FINAL_MODEL to "large-v3" for the most accurate pass, or "small" to go back.
-LIVE_MODEL = "small"
-FINAL_MODEL = "large-v3-turbo"
+# The transcript made after the meeting uses the most accurate model, large-v3 (about 4 GB of GPU memory, a 26-minute call in about 2 minutes); it is
+# released again as soon as the transcript is written. The live captions use "large-v3-turbo" (about 2 GB,
+# 0.8 s per 20 s window, so well ahead of real time). Both fall back to "small" if the GPU is busy.
+LIVE_MODEL = "large-v3-turbo"
+FINAL_MODEL = "large-v3"
 
 
 def load_whisper_model(model_size: str, preferred: str = "auto", fallback: str | None = "small"):

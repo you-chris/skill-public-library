@@ -13,6 +13,7 @@ The old Tk window is still in app_tk.py.
 """
 
 import ctypes
+import gc
 import os
 import re
 import subprocess
@@ -307,8 +308,14 @@ class Controller:
                 pass
         except Exception as e:
             self._result = {"error": f"Transcription failed: {e}"}
+        self._release_model()
         self._live_status = ""
         self._state = "idle"
+
+    def _release_model(self):
+        """Give the post-meeting model's GPU memory back (about 4 GB for large-v3) instead of holding it until the app closes."""
+        self._whisper_model = None
+        gc.collect()
 
     def upload(self, to_vault: bool):
         if self._state != "idle" or self._window is None:
@@ -336,6 +343,7 @@ class Controller:
                 pass
         except Exception as e:
             self._result = {"error": f"Transcription failed: {e}"}
+        self._release_model()
         self._live_status = ""
         self._state = "idle"
 
