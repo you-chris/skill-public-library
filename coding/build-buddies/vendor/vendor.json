@@ -1,0 +1,29 @@
+{
+  "_note": "What bin/plugin_watch.py compares against. `since` is the date of the upstream commit the copy was taken from.",
+  "projects": [
+    {
+      "name": "pstack",
+      "repo": "cursor/plugins",
+      "path": "harness/pstack/claude-code",
+      "version_file": "harness/pstack/claude-code/.claude-plugin/plugin.json",
+      "version": "0.15.36",
+      "since": "2026-10-27T23:12:40Z"
+    },
+    {
+      "name": "superpowers",
+      "repo": "obra/superpowers",
+      "path": "skills",
+      "version_file": ".claude-plugin/plugin.json",
+      "version": "7.0.2",
+      "since": "2026-11-03T22:17:54Z"
+    },
+    {
+      "name": "pr-review-toolkit",
+      "repo": "anthropics/claude-plugins-official",
+      "path": "plugins/pr-review-toolkit",
+      "version_file": "plugins/pr-review-toolkit/.claude-plugin/plugin.json",
+      "version": "1.0.1",
+      "since": "2026-10-26T22:42:29Z"
+    }
+  ]
+}

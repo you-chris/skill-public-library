@@ -18,7 +18,7 @@ from companion import Companion, DEFAULT_MODEL, MODELS, PRESETS, companion_secti
 from recorder_core import DualRecorder, LevelMonitor, list_available_devices, resolve_preview_devices
 from transcribe import build_transcript, copy_to_vault
 from transcribe_upload import transcribe_upload, new_upload_output_path
-from gpu_support import load_whisper_model
+from gpu_support import FINAL_MODEL, load_whisper_model
 from faster_whisper import WhisperModel
 
 AUDIO_FILETYPES = [
@@ -576,7 +576,7 @@ class App:
     def _transcribe_and_report(self, mic_path, sys_path, in_person, to_vault):
         try:
             if self.whisper_model is None:
-                self.whisper_model = load_whisper_model("small")
+                self.whisper_model = load_whisper_model(FINAL_MODEL)
 
             markdown, diarize_error, had_token = build_transcript(
                 self.whisper_model, mic_path, sys_path, in_person=in_person

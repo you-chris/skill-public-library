@@ -1,0 +1,57 @@
+{
+  "layout": "system",
+  "title": "Release review agent: system and flow",
+  "sentence": "Four stages left to right; inside each, what does the work. Click a step or a box.",
+  "bands": {"top": ["You", "and the team"], "main": ["Agent"], "files": ["Files"], "needs": ["Platform", "must support"]},
+  "stages": [
+    {"id": "collect", "label": "Collect", "icon": "file-search", "steps": [1, 2], "get": "Change list",
+     "detail": "Reads the merged pull requests and the issue tracker for this release.",
+     "items": [
+       {"icon": "file-search", "label": "Read merged PRs", "kind": "sub"},
+       {"icon": "list-checks", "label": "Match issues", "kind": "script"},
+       {"icon": "message-circle-question", "label": "Ask what's missing", "kind": "you"}]},
+    {"id": "write", "label": "Write", "icon": "pen-line", "steps": [3], "get": "Draft notes",
+     "detail": "Writes the release notes in the house style.",
+     "items": [
+       {"icon": "pen-line", "label": "Draft notes", "kind": "skill"},
+       {"icon": "file-output", "label": "Make the page", "kind": "script", "status": "build"}]},
+    {"id": "check", "label": "Check", "icon": "shield-check", "loop": "until clean", "steps": [4], "get": "Check report",
+     "detail": "Checks every note against its pull request.",
+     "items": [
+       {"icon": "eye", "label": "Cold read", "kind": "sub"},
+       {"icon": "list-checks", "label": "Link check", "kind": "script"}]},
+    {"id": "ship", "label": "Ship", "icon": "upload", "steps": [5, 6], "get": "Published notes",
+     "detail": "Publishes once you approve.",
+     "items": [
+       {"icon": "upload", "label": "Publish", "kind": "script"},
+       {"icon": "archive", "label": "Keep old notes", "kind": "skill", "status": "later"}]}
+  ],
+  "top": [
+    {"id": "you", "label": "Answer, approve", "icon": "user", "sub": "Gaps, then sign-off", "kind": "you", "span": ["collect", "collect"], "steps": [2, 5]},
+    {"id": "site", "label": "Docs site", "icon": "globe", "sub": "Public release notes", "kind": "ext", "span": ["check", "ship"], "steps": [6]}
+  ],
+  "files": [
+    {"id": "repo", "label": "Repository", "icon": "folder-open", "sub": "PRs and issues", "span": ["collect", "collect"], "steps": [1]},
+    {"id": "notes", "label": "Notes archive", "icon": "archive", "sub": "Every past release", "status": "decide", "span": ["write", "ship"], "steps": [3, 6]}
+  ],
+  "needs": [
+    {"icon": "bot", "label": "Subagents", "status": "works", "note": "Available today"},
+    {"icon": "terminal", "label": "Run scripts", "status": "build", "note": "Not yet"},
+    {"icon": "database", "label": "Keep the archive", "status": "decide", "note": "Folder or database"}
+  ],
+  "links": [
+    {"from": "repo", "to": "collect", "label": "read", "steps": [1]},
+    {"from": "collect", "to": "you", "label": "questions", "steps": [2]},
+    {"from": "you", "to": "ship", "label": "approve", "steps": [5]},
+    {"from": "ship", "to": "site", "label": "publish", "steps": [6]},
+    {"from": "write", "to": "notes", "label": "save", "steps": [3]}
+  ],
+  "steps": [
+    {"icon": "file-search", "label": "Read", "text": "Read the merged pull requests and issues."},
+    {"icon": "message-circle-question", "label": "Ask", "text": "Ask you only what's missing."},
+    {"icon": "pen-line", "label": "Write", "text": "Draft the notes."},
+    {"icon": "shield-check", "label": "Check", "text": "Cold read and link check, until clean."},
+    {"icon": "user", "label": "Approve", "text": "You approve the notes."},
+    {"icon": "upload", "label": "Publish", "text": "Publish to the docs site and archive."}
+  ]
+}

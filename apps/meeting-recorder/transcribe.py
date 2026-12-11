@@ -42,7 +42,7 @@ from pathlib import Path
 from faster_whisper import WhisperModel
 
 import config
-from gpu_support import load_whisper_model
+from gpu_support import FINAL_MODEL, load_whisper_model
 from vocab import apply_fixes, hotwords
 
 # Where finished transcripts are copied (config: rawTranscriptsDir) and the notes folder the auto note runs in.
@@ -307,7 +307,7 @@ def main():
     parser.add_argument("mic_wav")
     parser.add_argument("system_wav")
     parser.add_argument("--out", default=None)
-    parser.add_argument("--model", default="small", help="whisper model size: tiny/base/small/medium/large-v3")
+    parser.add_argument("--model", default=FINAL_MODEL, help="whisper model size: tiny/base/small/medium/large-v3")
     parser.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"],
                          help="auto (default): use CUDA if it actually works, else CPU")
     parser.add_argument("--in-person", action="store_true",

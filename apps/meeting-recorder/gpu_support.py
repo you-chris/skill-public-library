@@ -69,24 +69,36 @@ def resolve_torch_device(preferred: str = "auto") -> str:
     return "cpu"
 
 
-def load_whisper_model(model_size: str, preferred: str = "auto"):
+# The live captions need speed, so they stay on "small". The transcript made after the meeting uses the
+# bigger model: "large-v3-turbo" is large-v3 accuracy at about 2-3 GB of GPU memory (large-v3 itself needs
+# 3-4 GB). Change FINAL_MODEL to "large-v3" for the most accurate pass, or "small" to go back.
+LIVE_MODEL = "small"
+FINAL_MODEL = "large-v3-turbo"
+
+
+def load_whisper_model(model_size: str, preferred: str = "auto", fallback: str | None = "small"):
     """Load a WhisperModel, preferring CUDA but always landing on a working
-    model -- if CUDA looked available but construction still fails (e.g.
-    setup_cuda.py was never run), fall back to CPU instead of crashing the
-    whole transcription run."""
+    model. If the GPU load fails (other programs hold the memory, or
+    setup_cuda.py was never run), try `fallback` on the GPU, then fall back
+    to CPU instead of crashing the whole transcription run."""
     from faster_whisper import WhisperModel
 
     device, compute_type = resolve_whisper_device(preferred)
     if device == "cuda":
-        try:
-            model = WhisperModel(model_size, device="cuda", compute_type=compute_type)
-            print(f"[gpu] loaded whisper '{model_size}' on CUDA ({compute_type})")
-            return model
-        except Exception as e:
-            print(
-                f"[gpu] CUDA load failed ({e}) -- have you run setup_cuda.py? "
-                "falling back to CPU"
-            )
+        for size in dict.fromkeys([model_size, fallback]):
+            if not size:
+                continue
+            try:
+                model = WhisperModel(size, device="cuda", compute_type=compute_type)
+                print(f"[gpu] loaded whisper '{size}' on CUDA ({compute_type})")
+                return model
+            except Exception as e:
+                print(
+                    f"[gpu] CUDA load of '{size}' failed ({e}) -- is the GPU busy, or did "
+                    "you run setup_cuda.py?"
+                )
+        print("[gpu] falling back to CPU")
+        model_size = fallback or model_size
 
     model = WhisperModel(model_size, device="cpu", compute_type="int8")
     print(f"[gpu] loaded whisper '{model_size}' on CPU (int8)")

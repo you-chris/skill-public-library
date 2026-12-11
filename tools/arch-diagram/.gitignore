@@ -1,0 +1,6 @@
+# Built outputs stay out of git; specs (and an accepted diagram's PNG) go in.
+*.html
+*.pptx
+*-renders/
+examples/*.png
+personal-config.json

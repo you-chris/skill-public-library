@@ -1,0 +1,40 @@
+{
+  "title": "Support ticket triage agent",
+  "sentence": "A main agent takes each ticket through five stages; helpers drop down from the stage that calls them.",
+  "stage_label": "Triage agent",
+  "rows": [
+    {"id": "sub", "label": "Subagents", "legend": "Subagent"},
+    {"id": "script", "label": "Scripts", "legend": "Script"},
+    {"id": "you", "label": "You", "legend": "A person"}
+  ],
+  "stages": [
+    {"id": "s1", "label": "Read", "icon": "mail", "sub": "New ticket arrives",
+     "detail": "The agent reads the ticket and any attachments.",
+     "nodes": [
+       {"row": "sub", "label": "Attachment reader", "icon": "file-search", "detail": "Pulls text out of screenshots and logs."}
+     ]},
+    {"id": "s2", "label": "Classify", "icon": "layers", "sub": "Topic and urgency",
+     "detail": "Sorts the ticket by product area and urgency.",
+     "nodes": [
+       {"row": "script", "label": "rules.py", "icon": "list-checks", "detail": "Keyword rules for the obvious cases."},
+       {"row": "sub", "label": "Second opinion", "icon": "bot", "loop": "Until both agree", "detail": "A second model checks the label."}
+     ]},
+    {"id": "s3", "label": "Answer", "icon": "pen-line", "sub": "Draft a reply",
+     "detail": "Drafts a reply from the help center.",
+     "nodes": [
+       {"row": "script", "label": "search_docs.py", "icon": "search", "detail": "Finds the matching help articles."},
+       {"row": "you", "label": "Agent approves", "icon": "user", "status": "build", "detail": "A support agent reads the draft before it goes out."}
+     ]},
+    {"id": "s4", "label": "Escalate", "icon": "flag", "sub": "Only when stuck",
+     "detail": "Hands hard tickets to a person.",
+     "nodes": [
+       {"row": "you", "label": "On-call lead", "icon": "users", "status": "decide", "detail": "Who gets escalations is not settled."}
+     ]},
+    {"id": "s5", "label": "Close", "icon": "circle-check", "sub": "Log and learn",
+     "detail": "Closes the ticket and records what worked.",
+     "nodes": [
+       {"row": "script", "label": "log.py", "icon": "database", "detail": "Writes the outcome to the ticket log."},
+       {"row": "sub", "label": "Weekly review", "icon": "lightbulb", "status": "later", "detail": "Finds patterns in closed tickets."}
+     ]}
+  ]
+}

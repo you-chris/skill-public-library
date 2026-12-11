@@ -29,7 +29,7 @@ from recorder_core import DualRecorder, LevelMonitor, list_available_devices, re
 import config
 from transcribe import build_transcript, copy_to_vault, is_test_meeting
 from transcribe_upload import transcribe_upload, new_upload_output_path
-from gpu_support import load_whisper_model
+from gpu_support import FINAL_MODEL, load_whisper_model
 
 HERE = Path(__file__).parent
 TITLE = "Meeting Recorder"
@@ -284,7 +284,7 @@ class Controller:
     def _transcribe(self, mic_path: Path, sys_path: Path, in_person: bool, to_vault: bool):
         try:
             if self._whisper_model is None:
-                self._whisper_model = load_whisper_model("small")
+                self._whisper_model = load_whisper_model(FINAL_MODEL)
             markdown, diarize_error, had_token = build_transcript(
                 self._whisper_model, mic_path, sys_path, in_person=in_person)
             self._notes_open = False  # later typing is pre-notes for the next meeting

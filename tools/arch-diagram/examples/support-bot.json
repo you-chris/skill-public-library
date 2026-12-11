@@ -1,0 +1,319 @@
+{
+ "layout": "architecture",
+ "title": "Support bot: architecture and flow",
+ "sentence": "Follow the numbers along the arrows. Containers are where things run.",
+ "canvas": {
+  "w": 1000,
+  "h": 610
+ },
+ "requirements": [
+  {
+   "id": "R1",
+   "text": "Customers ask in the help widget"
+  },
+  {
+   "id": "R2",
+   "text": "Answers come from the help-centre articles"
+  },
+  {
+   "id": "R3",
+   "text": "Hard cases go to a person, with the chat so far"
+  },
+  {
+   "id": "R4",
+   "text": "Every answer is logged for review"
+  }
+ ],
+ "groups": [
+  {
+   "id": "web",
+   "label": "Browser",
+   "color": "navy",
+   "x": 30,
+   "y": 80,
+   "w": 170,
+   "h": 240
+  },
+  {
+   "id": "svc",
+   "label": "Support service",
+   "color": "blue",
+   "x": 340,
+   "y": 80,
+   "w": 400,
+   "h": 260
+  },
+  {
+   "id": "data",
+   "label": "Data",
+   "color": "purple",
+   "x": 340,
+   "y": 410,
+   "w": 400,
+   "h": 170
+  },
+  {
+   "id": "team",
+   "label": "Support team",
+   "color": "grey",
+   "tag": "bottom",
+   "x": 820,
+   "y": 110,
+   "w": 160,
+   "h": 190
+  }
+ ],
+ "nodes": [
+  {
+   "id": "widget",
+   "shape": "chat",
+   "icon": "message-circle",
+   "label": "Help widget",
+   "sub": "type a question",
+   "x": 48,
+   "y": 150,
+   "req": "R1",
+   "detail": "The chat box on every page."
+  },
+  {
+   "id": "bot",
+   "icon": "bot",
+   "label": "Answer bot",
+   "sub": [
+    "model + prompt,",
+    "cites its article"
+   ],
+   "big": true,
+   "x": 380,
+   "y": 130,
+   "req": "R2",
+   "detail": "Finds the right articles and answers from them, with a link."
+  },
+  {
+   "id": "router",
+   "icon": "route",
+   "label": "Hand-off rules",
+   "sub": [
+    "refunds, anger,",
+    "no good article"
+   ],
+   "color": "teal",
+   "fill": "tint",
+   "x": 590,
+   "y": 136,
+   "req": "R3",
+   "detail": "Sends the chat to a person when a rule fires."
+  },
+  {
+   "id": "articles",
+   "shape": "docs",
+   "icon": "file-text",
+   "label": "Help articles",
+   "sub": [
+    "the public",
+    "help centre"
+   ],
+   "color": "purple",
+   "x": 370,
+   "y": 440,
+   "req": "R2",
+   "detail": "Read only."
+  },
+  {
+   "id": "log",
+   "shape": "store",
+   "icon": "archive",
+   "label": "Answer log",
+   "sub": [
+    "question, answer,",
+    "article, hand-off"
+   ],
+   "color": "purple",
+   "status": "build",
+   "x": 580,
+   "y": 435,
+   "req": "R4",
+   "detail": "Every exchange, for weekly review."
+  },
+  {
+   "id": "agent",
+   "shape": "circle",
+   "icon": "user",
+   "label": "Support agent",
+   "color": "grey",
+   "x": 848,
+   "y": 150,
+   "src": "team page",
+   "detail": "Picks up handed-off chats in the inbox."
+  }
+ ],
+ "edges": [
+  {
+   "from": "widget",
+   "to": "bot",
+   "path": [
+    [
+     178,
+     170
+    ],
+    [
+     380,
+     170
+    ]
+   ],
+   "steps": [
+    1
+   ],
+   "num": [
+    318,
+    170
+   ],
+   "label": "question",
+   "at": [
+    212,
+    162
+   ],
+   "req": "R1"
+  },
+  {
+   "from": "bot",
+   "to": "widget",
+   "path": [
+    [
+     380,
+     210
+    ],
+    [
+     178,
+     210
+    ]
+   ],
+   "steps": [
+    3
+   ],
+   "num": [
+    318,
+    210
+   ],
+   "label": "answer + link",
+   "at": [
+    212,
+    236
+   ]
+  },
+  {
+   "from": "articles",
+   "to": "bot",
+   "path": [
+    [
+     430,
+     440
+    ],
+    [
+     430,
+     244
+    ]
+   ],
+   "steps": [
+    2
+   ],
+   "num": [
+    430,
+    372
+   ],
+   "color": "purple",
+   "label": "matching articles",
+   "req": "R2"
+  },
+  {
+   "from": "bot",
+   "to": "router",
+   "path": [
+    [
+     501,
+     190
+    ],
+    [
+     590,
+     190
+    ]
+   ],
+   "steps": [
+    4
+   ]
+  },
+  {
+   "from": "router",
+   "to": "agent",
+   "path": [
+    [
+     719,
+     190
+    ],
+    [
+     868,
+     190
+    ]
+   ],
+   "label": "chat so far",
+   "at": [
+    748,
+    180
+   ],
+   "req": "R3"
+  },
+  {
+   "from": "bot",
+   "to": "log",
+   "path": [
+    [
+     470,
+     244
+    ],
+    [
+     470,
+     380
+    ],
+    [
+     640,
+     380
+    ],
+    [
+     640,
+     435
+    ]
+   ],
+   "steps": [
+    3
+   ],
+   "num": [
+    600,
+    380
+   ],
+   "color": "purple",
+   "label": "logged"
+  }
+ ],
+ "steps": [
+  {
+   "icon": "message-circle",
+   "label": "Ask",
+   "text": "The customer types a question."
+  },
+  {
+   "icon": "search",
+   "label": "Look up",
+   "text": "The bot pulls the matching help articles."
+  },
+  {
+   "icon": "message-square-text",
+   "label": "Answer",
+   "text": "It answers with a link to the article, and logs it."
+  },
+  {
+   "icon": "user",
+   "label": "Hand off",
+   "text": "If a rule fires, a person takes over with the chat so far."
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+  "_about": "Copy to personal-config.json (never synced) and change what you need. Every key is optional.",
+  "icons_dir": "C:/path/to/lucide/svg",
+  "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "look": {
+    "navy": "152C6F",
+    "font": "Aptos"
+  }
+}

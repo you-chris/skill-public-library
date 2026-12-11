@@ -33,7 +33,7 @@ from transcribe import (
     load_waveform_any,
     transcribe_file,
 )
-from gpu_support import load_whisper_model
+from gpu_support import FINAL_MODEL, load_whisper_model
 
 UPLOADS_DIR = Path(__file__).parent / "recordings" / "uploads"
 
@@ -47,7 +47,7 @@ def new_upload_output_path(slug: str) -> Path:
     return session_dir / "transcript.md"
 
 
-def transcribe_upload(audio_path: Path, out_path: Path, model_size="small", device="auto", whisper_model=None,
+def transcribe_upload(audio_path: Path, out_path: Path, model_size=FINAL_MODEL, device="auto", whisper_model=None,
                       to_vault=True):
     model = whisper_model or load_whisper_model(model_size, device)
 
@@ -93,7 +93,7 @@ def main():
     parser.add_argument("audio_file")
     parser.add_argument("--name", default=None, help="session name; defaults to the audio file's stem")
     parser.add_argument("--out", default=None)
-    parser.add_argument("--model", default="small", help="whisper model size: tiny/base/small/medium/large-v3")
+    parser.add_argument("--model", default=FINAL_MODEL, help="whisper model size: tiny/base/small/medium/large-v3")
     parser.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"])
     parser.add_argument("--no-vault", action="store_true",
                         help="keep the transcript local: don't copy to the vault or run transcript-note")

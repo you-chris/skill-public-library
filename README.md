@@ -53,6 +53,7 @@ Small tools that need nothing else.
 
 | Skill | What it does | Needs |
 |---|---|---|
+| [`arch-diagram`](tools/arch-diagram) | Draw an architecture diagram (the parts of a system as icon nodes in tagged containers, with numbered arrows… | - |
 | [`customer-rep`](tools/customer-rep) | Talk to a company's customer service chat on the user's behalf, in a browser (Claude in Chrome or the desktop… | - |
 | [`excalidraw-diagram`](tools/excalidraw-diagram) | Generate, extend or redraw a flowchart/process diagram as a native, editable Excalidraw drawing inside an Obs… | - |
 | [`video-voodoo`](tools/video-voodoo) | Turn one raw screen recording (OBS, Win+Alt+R) into a polished demo video - zoomed shots, step labels, "You t… | plugin:stop-slop (optional) |
@@ -67,6 +68,15 @@ Keep CV, website and posts in step.
 | [`cv-update`](academic-profile/cv-update) | Update the user's LaTeX CV and resume: add or update publications in refs.bib (from a description, DOI, PDF,… | research-sources |
 | [`linkedin-post`](academic-profile/linkedin-post) | Draft a LinkedIn post announcing something the user just added to their website: a talk, a new paper, a news… | site-sync, plugin:stop-slop |
 | [`site-sync`](academic-profile/site-sync) | Sync and update the user's personal academic website (a static site in its own git repo, served by GitHub Pag… | - |
+
+### Agentic coding
+
+Build a change end to end with agents: design page, build, review, proof and the pull request.
+
+| Skill | What it does | Needs |
+|---|---|---|
+| [`build-buddies`](coding/build-buddies) | Run a team-style build flow in a repo: by day, agree a one-screen design page with the person you work for; o… | pr-writeup |
+| [`pr-writeup`](coding/pr-writeup) | Write a pull request description in a short fixed shape (Before/After table, changes, verification, what was… | - |
 
 ### Apps
 

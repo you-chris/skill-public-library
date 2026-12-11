@@ -1,0 +1,10 @@
+{
+    "name": "pr-writeup",
+    "private": true,
+    "description": "Screenshot, walkthrough GIF and upload scripts for the pr-writeup skill. Run `bun install` once in this folder.",
+    "type": "module",
+    "dependencies": {
+        "gifenc": "^1.0.3",
+        "pngjs": "^7.0.0"
+    }
+}
